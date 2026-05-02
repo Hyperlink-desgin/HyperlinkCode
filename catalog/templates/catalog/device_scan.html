@@ -1,0 +1,92 @@
+{% extends "base_generic.html" %}
+{% load static %}
+
+{% block title %}<title>{{ device.hostname }} · Asset scan</title>{% endblock %}
+
+{% block content %}
+<style>
+  .device-scan-page {
+    max-width: 32rem;
+    margin: 0 auto;
+  }
+  .device-scan-dl dt {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #64748b;
+    margin-bottom: 0.125rem;
+  }
+  .device-scan-dl dd {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: #0f172a;
+  }
+  .device-scan-dl dd:last-child {
+    margin-bottom: 0;
+  }
+</style>
+
+<div class="device-scan-page">
+  <div class="mb-3">
+    <h1 class="h4 amc-page-title mb-1">{{ device.hostname }}</h1>
+    <p class="text-muted small mb-0">Scanned asset details</p>
+  </div>
+
+  <div class="amc-card card">
+    <div class="card-body">
+      <dl class="device-scan-dl mb-0">
+        <dt>Name</dt>
+        <dd class="font-weight-bold">{{ device.hostname }}</dd>
+
+        <dt>Model</dt>
+        <dd>{{ device.model|default:"—" }}</dd>
+
+        <dt>Configuration</dt>
+        <dd>{{ device.configuration|default:"—" }}</dd>
+
+        {% if device.software %}
+        <dt>Software</dt>
+        <dd class="small">{{ device.software|linebreaksbr }}</dd>
+        {% endif %}
+
+        <dt>Service tag</dt>
+        <dd>
+          {% if device.tag %}{{ device.tag }}{% else %}—{% endif %}
+          {% if device.serialn %}
+            <div class="small text-muted mt-1">Serial (S/N): {{ device.serialn }}</div>
+          {% endif %}
+        </dd>
+
+        <dt>Customer</dt>
+        <dd>
+          {% if device.customer %}
+            {{ device.customer }}
+          {% else %}
+            <span class="text-muted">Unassigned</span>
+          {% endif %}
+        </dd>
+
+        <dt>Recorded</dt>
+        <dd>
+          {% if device.created %}
+            {{ device.created|date:"SHORT_DATE_FORMAT" }}
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+
+        <dt>Status</dt>
+        <dd>{{ device.status_verbose }}</dd>
+
+        <dt>Location</dt>
+        <dd>{{ device.location|default:"—" }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="mt-3 d-flex flex-wrap" style="gap: 0.5rem;">
+    <a class="btn btn-outline-secondary btn-sm" href="{{ device.get_absolute_url }}">Full device page</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog:inventory' %}">Inventory</a>
+  </div>
+</div>
+{% endblock %}

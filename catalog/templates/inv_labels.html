@@ -1,0 +1,129 @@
+{% extends "base_generic.html" %}
+{% load static %}
+{% load qr_code %}
+
+{% block title %}<title>Inventory labels</title>{% endblock %}
+
+{% block content %}
+<style>
+  .inv-header {
+    margin-bottom: 1rem;
+  }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .inv-sticker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: #ffbf94;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    break-inside: avoid;
+  }
+  .inv-sticker__qrs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .inv-sticker__qrs img,
+  .inv-sticker__qrs svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .inv-sticker__meta {
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #0f172a;
+    word-break: break-word;
+    width: 100%;
+    padding: 0 0.25rem;
+  }
+  .inv-empty {
+    padding: 2rem;
+    text-align: center;
+    color: #64748b;
+    background: #fff;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .inv-pagination {
+    margin-top: 1.5rem;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  @media print {
+    .inv-header,
+    .no-print {
+      display: none !important;
+    }
+    .inv-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    .inv-sticker {
+      box-shadow: none;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
+<div class="inv-header d-flex align-items-start justify-content-between flex-wrap">
+  <div class="mb-2">
+    <h1 class="h3 amc-page-title mb-1">Inventory labels</h1>
+    <p class="text-muted small mb-0">Print-ready tags: QR codes and reference text (stacked, no rotation).</p>
+  </div>
+  <div class="no-print mb-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog:inventory' %}">Device inventory</a>
+  </div>
+</div>
+
+{% if object_list %}
+  <div class="inv-grid">
+    {% for item in object_list %}
+      <article class="inv-sticker" aria-label="Inventory tag {{ forloop.counter }}">
+        <div class="inv-sticker__qrs">
+          {% if item.num %}{% qr_from_text item.num size="T" %}{% endif %}
+          {% if item.snum %}{% qr_from_text item.snum size="T" %}{% endif %}
+        </div>
+        <div class="inv-sticker__meta">
+          {% if item.snum %}<div>{{ item.snum }}</div>{% endif %}
+          {% if item.num %}<div>{{ item.num }}</div>{% endif %}
+          {% if not item.snum and not item.num %}<div class="text-muted font-weight-normal">Empty row</div>{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="inv-empty">No inventory label rows yet. Add records in Admin → Inventory.</div>
+{% endif %}
+
+{% if is_paginated %}
+<nav class="inv-pagination no-print" aria-label="Inventory pagination">
+  <div class="d-flex justify-content-center flex-wrap align-items-center small">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page=1">&laquo; First</a>
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+    {% endif %}
+    <span class="text-muted px-2 py-1">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page={{ page_obj.next_page_number }}">Next</a>
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endblock %}

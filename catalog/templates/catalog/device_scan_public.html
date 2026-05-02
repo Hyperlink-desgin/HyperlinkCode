@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ device.hostname }} · Asset</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #fff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 26rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2rem;
+    }
+    .brand {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+      line-height: 1.25;
+    }
+    .sub {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin: 0 0 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    dl {
+      margin: 0;
+      padding: 0.25rem 0;
+    }
+    .row {
+      padding: 0.9rem 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .row:last-child {
+      border-bottom: none;
+    }
+    dt {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 0.2rem;
+      font-weight: 600;
+    }
+    dd {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .muted { color: var(--muted); font-size: 0.8125rem; margin-top: 0.35rem; }
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">Asset record</div>
+    <h1>{{ device.hostname }}</h1>
+    <p class="sub">Verified from your inventory system</p>
+
+    <div class="card">
+      <div class="row">
+        <dt>Name</dt>
+        <dd>{{ device.hostname }}</dd>
+      </div>
+      <div class="row">
+        <dt>Model</dt>
+        <dd>{{ device.model|default:"—" }}</dd>
+      </div>
+      <div class="row">
+        <dt>Configuration</dt>
+        <dd>{% if device.configuration %}{{ device.configuration }}{% else %}—{% endif %}</dd>
+      </div>
+      {% if device.software %}
+      <div class="row">
+        <dt>Software</dt>
+        <dd class="muted" style="white-space: pre-wrap;">{{ device.software }}</dd>
+      </div>
+      {% endif %}
+      <div class="row">
+        <dt>Service tag</dt>
+        <dd>
+          {% if device.tag %}{{ device.tag }}{% else %}—{% endif %}
+          {% if device.serialn %}
+            <div class="muted">Serial (S/N): {{ device.serialn }}</div>
+          {% endif %}
+        </dd>
+      </div>
+      <div class="row">
+        <dt>Customer</dt>
+        <dd>
+          {% if device.customer %}{{ device.customer }}{% else %}<span class="muted">Unassigned</span>{% endif %}
+        </dd>
+      </div>
+      <div class="row">
+        <dt>Recorded</dt>
+        <dd>
+          {% if device.created %}
+            {{ device.created|date:"SHORT_DATE_FORMAT" }}
+          {% else %}
+            —
+          {% endif %}
+        </dd>
+      </div>
+      <div class="row">
+        <dt>Status</dt>
+        <dd>{{ device.status_verbose }}</dd>
+      </div>
+      <div class="row">
+        <dt>Location</dt>
+        <dd>{{ device.location|default:"—" }}</dd>
+      </div>
+    </div>
+
+    <footer>Scan link · read-only</footer>
+  </div>
+</body>
+</html>

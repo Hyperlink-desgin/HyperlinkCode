@@ -1,0 +1,129 @@
+{% extends "base_generic.html" %}
+{% load static %}
+{% block content %}
+<div class="d-flex align-items-start justify-content-between flex-wrap mb-3">
+  <div class="mb-2">
+    <h1 class="h3 amc-page-title mb-1">{{ device.hostname }}</h1>
+    <div class="text-muted">Device details and assignment info.</div>
+  </div>
+  <div class="mb-2">
+    <a class="btn btn-outline-secondary" href="{% url 'catalog:devices' %}">Back to devices</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 mb-3">
+    <div class="amc-card card">
+      <div class="card-header bg-white d-flex align-items-center justify-content-between">
+        <div class="font-weight-bold">Summary</div>
+        <div class="text-muted small">ID {{ device.id }}</div>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Status</dt>
+          <dd class="col-sm-8">{{ device.status_verbose }}</dd>
+          <dt class="col-sm-4">Substatus</dt>
+          <dd class="col-sm-8">{{ device.substatus_verbose }}</dd>
+          <dt class="col-sm-4">Customer</dt>
+          <dd class="col-sm-8">
+            {% if device.customer %}
+              <a href="{{ device.customer.get_absolute_url }}">{{ device.customer }}</a>
+            {% else %}
+              <span class="text-muted">Unassigned</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-4">Department</dt>
+          <dd class="col-sm-8">{{ device.customer.department|default:"—" }}</dd>
+          <dt class="col-sm-4">Location</dt>
+          <dd class="col-sm-8">{{ device.location|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-3">
+    <div class="amc-card card">
+      <div class="card-header bg-white">
+        <div class="font-weight-bold">Hardware</div>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Model</dt>
+          <dd class="col-sm-8">{{ device.model|default:"—" }}</dd>
+          <dt class="col-sm-4">Configuration</dt>
+          <dd class="col-sm-8">
+            {% if device.configuration %}
+              <dl class="row small mb-0">
+                <dt class="col-4 mb-1 text-muted">RAM</dt><dd class="col-8 mb-1">{{ device.configuration.ram|default:"—" }}</dd>
+                <dt class="col-4 mb-1 text-muted">Storage</dt><dd class="col-8 mb-1">{{ device.configuration.storage|default:"—" }}</dd>
+                <dt class="col-4 mb-1 text-muted">Generation</dt><dd class="col-8 mb-1">{{ device.configuration.generation|default:"—" }}</dd>
+                <dt class="col-4 mb-1 text-muted">Cores</dt><dd class="col-8 mb-1">{{ device.configuration.cores|default:"—" }}</dd>
+              </dl>
+            {% else %}
+              —
+            {% endif %}
+          </dd>
+          <dt class="col-sm-4">Type</dt>
+          <dd class="col-sm-8">{{ device.type|default:"—" }}</dd>
+          <dt class="col-sm-4">Serial</dt>
+          <dd class="col-sm-8">{{ device.serialn|default:"—" }}</dd>
+          <dt class="col-sm-4">Asset Tag</dt>
+          <dd class="col-sm-8">{{ device.tag|default:"—" }}</dd>
+          <dt class="col-sm-4">Warranty end</dt>
+          <dd class="col-sm-8">{{ device.warranty|default:"—" }}</dd>
+          <dt class="col-sm-4">Software</dt>
+          <dd class="col-sm-8">
+            {% if device.software %}
+              {{ device.software|linebreaks }}
+            {% else %}
+              —
+            {% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="amc-card card">
+  <div class="card-header bg-white d-flex align-items-center justify-content-between flex-wrap">
+    <span class="font-weight-bold">Transfer records</span>
+    <span class="text-muted small">Movements where this device is Device or Device 2</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="thead-light">
+          <tr>
+            <th>Document</th>
+            <th>Date</th>
+            <th>Reason</th>
+            <th>From dept</th>
+            <th>To dept</th>
+            <th class="text-right">Open</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in device_transfers %}
+          <tr>
+            <td><a href="{{ t.get_absolute_url }}">{{ t.name }}</a></td>
+            <td>{{ t.credate }}</td>
+            <td>{{ t.notes_verbose }}</td>
+            <td>{{ t.deptout|default:"—" }}</td>
+            <td>{{ t.deptin|default:"—" }}</td>
+            <td class="text-right">
+              <a class="btn btn-sm btn-outline-primary" href="{{ t.get_absolute_url }}">Transfer</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">No transfer records link this device yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

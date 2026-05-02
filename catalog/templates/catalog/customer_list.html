@@ -1,0 +1,53 @@
+{% extends "base_generic.html" %}
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-start justify-content-md-between mb-3">
+  <div class="mb-3 mb-md-0 pr-md-3">
+    <h1 class="h3 amc-page-title mb-1">Customers</h1>
+    <div class="text-muted">Browse people and see assigned assets.</div>
+  </div>
+  <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center flex-shrink-0 ml-md-auto">
+    <form action="{% url 'catalog:search_result' %}" method="get" class="mb-2 mb-sm-0 mr-sm-2" role="search">
+      <label class="sr-only" for="customerListSearch">Search</label>
+      <div class="input-group input-group-sm" style="min-width: 200px; max-width: 320px;">
+        <input id="customerListSearch" name="q" type="search" class="form-control" placeholder="Search devices, names, serial…" aria-label="Search" value="{{ request.GET.q|default:'' }}">
+        <div class="input-group-append">
+          <button class="btn btn-outline-secondary" type="submit">Search</button>
+        </div>
+      </div>
+    </form>
+    {% if user.is_staff %}
+    <a class="btn btn-outline-secondary text-nowrap" href="{% url 'admin:catalog_customer_changelist' %}">Manage in admin</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="amc-card card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover table-striped table-bordered mb-0">
+        <thead class="thead-light">
+          <tr>
+            <th>Customer</th>
+            <th>Department</th>
+            <th>Location</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer in customer_list %}
+            <tr>
+              <td><a href="{{ customer.get_absolute_url }}">{{ customer.last_name }}, {{ customer.first_name }}</a></td>
+              <td>{{ customer.department|default:"—" }}</td>
+              <td>{{ customer.location|default:"—" }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">No customers found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,53 @@
+{% extends "base_generic.html" %}
+{% load bootstrap4 %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-start justify-content-md-between mb-3">
+  <div class="mb-3 mb-md-0 pr-md-3">
+    <h1 class="h3 amc-page-title mb-1">Edit {{ object.hostname }}</h1>
+    <div class="text-muted">Update asset details. Changes apply immediately after save.</div>
+  </div>
+  <div class="flex-shrink-0">
+    <a class="btn btn-outline-secondary" href="{% url 'catalog:devices' %}">Back to devices</a>
+    <a class="btn btn-outline-secondary" href="{{ object.get_absolute_url }}">View device</a>
+  </div>
+</div>
+
+<div class="amc-card card">
+  <div class="card-body">
+    <form method="post" action="" id="deviceEditForm">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="form-row">
+        <div class="col-md-6 mb-3">{% bootstrap_field form.hostname %}</div>
+        <div class="col-md-6 mb-3">{% bootstrap_field form.model %}</div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-6 mb-3">{% bootstrap_field form.configuration %}</div>
+        <div class="col-md-6 mb-3">{% bootstrap_field form.type %}</div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-6 mb-3">{% bootstrap_field form.serialn %}</div>
+        <div class="col-md-6 mb-3">{% bootstrap_field form.tag %}</div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-6 mb-3">{% bootstrap_field form.customer %}</div>
+        <div class="col-md-6 mb-3">{% bootstrap_field form.location %}</div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-6 mb-3">{% bootstrap_field form.status %}</div>
+        <div class="col-md-6 mb-3">{% bootstrap_field form.substatus %}</div>
+      </div>
+      <div class="mb-3">{% bootstrap_field form.software %}</div>
+      <div class="mb-3">{% bootstrap_field form.notes %}</div>
+      <div class="d-flex flex-wrap" style="gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a class="btn btn-outline-secondary" href="{% url 'catalog:devices' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% include "catalog/includes/device_customer_location_sync.html" %}
+{% endblock %}

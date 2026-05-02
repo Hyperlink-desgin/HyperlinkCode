@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  {% block title %}<title>Asset Management</title>{% endblock %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+  <!-- CSS  -->
+
+  {% load static %}
+  <link rel="shortcut icon" href="{%  static 'logo.jpg' %}">
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+  <style>
+    body {
+      background: #f1f5f9;
+    }
+    .amc-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .amc-sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      z-index: 1040;
+      transition: transform 0.2s ease, width 0.22s ease;
+      overflow-y: auto;
+    }
+    .amc-sidebar-brand {
+      padding: 0.75rem 1rem 0.65rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      flex: 0 0 auto; /* do not grow — was flex:1 and created empty space below the title */
+      min-width: 0;
+    }
+    .amc-sidebar-brand:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    .amc-sidebar-brand .amc-brand-sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+    }
+    .amc-nav-text {
+      vertical-align: middle;
+    }
+    .amc-nav-initial {
+      display: none;
+      width: 2rem;
+      height: 2rem;
+      margin-right: 0;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .amc-sidebar-nav {
+      margin: 0;
+      padding: 0.25rem 0 0.5rem;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      flex-wrap: nowrap; /* prevent Bootstrap nav from wrapping into columns */
+    }
+    .amc-sidebar-bottom {
+      flex: 0 0 auto;
+      padding: 0.5rem 0 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .amc-sidebar-bottom .amc-sidebar-logout-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #cbd5e1;
+      padding: 0.65rem 1.25rem;
+      border-left: 3px solid transparent;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .amc-sidebar-bottom .amc-sidebar-logout-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .amc-sidebar-nav .nav-link {
+      color: #cbd5e1;
+      padding: 0.65rem 1.25rem;
+      border-left: 3px solid transparent;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .amc-sidebar-nav .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .amc-sidebar-nav .nav-link.active {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border-left-color: #38bdf8;
+    }
+    /* Desktop: narrow rail by default; full width + labels on hover */
+    @media (min-width: 992px) {
+      .amc-shell .amc-sidebar {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        max-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: hidden;
+        width: 4.25rem;
+      }
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-brand-title,
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-brand-sub,
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-nav-text {
+        display: none !important;
+      }
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-sidebar-brand {
+        padding: 0.65rem 0.5rem;
+        text-align: center;
+      }
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-sidebar-brand::after {
+        content: "A";
+        display: block;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-sidebar-nav .nav-link {
+        justify-content: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-nav-initial {
+        display: inline-flex;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar {
+        width: 260px;
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.25);
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-nav-text {
+        display: inline !important;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-sidebar-brand {
+        text-align: left;
+        padding: 0.75rem 1rem 0.65rem 1.25rem;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-sidebar-brand::after {
+        content: none !important;
+        display: none !important;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-brand-title {
+        display: inline !important;
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-brand-sub {
+        display: block !important;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-nav-initial {
+        display: none !important;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-sidebar-nav .nav-link {
+        justify-content: flex-start;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+      .amc-shell:not(.amc-sidebar-hover) .amc-sidebar .amc-sidebar-bottom .amc-sidebar-logout-btn {
+        justify-content: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      .amc-shell.amc-sidebar-hover .amc-sidebar .amc-sidebar-bottom .amc-sidebar-logout-btn {
+        justify-content: flex-start;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+    }
+    .amc-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .amc-topbar {
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      background: #fff;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 1030;
+    }
+    @media (min-width: 992px) {
+      .amc-topbar {
+        display: none !important;
+      }
+    }
+    .amc-topbar-title {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .amc-main-inner {
+      flex: 1;
+    }
+    .amc-card {
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      background: #fff;
+    }
+    .amc-page-title {
+      letter-spacing: -0.02em;
+    }
+    .amc-sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 1035;
+    }
+    .amc-sidebar-backdrop.show {
+      display: block;
+    }
+    @media (max-width: 991.98px) {
+      .amc-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 260px;
+        transform: translateX(-100%);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+      }
+      .amc-sidebar.amc-sidebar--open {
+        transform: translateX(0);
+      }
+      .amc-topbar {
+        display: flex !important;
+      }
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+
+</head>
+
+<body>
+
+<div id="amcShell" class="amc-shell">
+{% block sidebar %}
+  <aside id="amcSidebar" class="amc-sidebar" aria-label="Main navigation">
+    <a class="amc-sidebar-brand" href="{% url 'catalog:index1' %}">
+      <span class="amc-brand-title">Asset</span>
+      <span class="amc-brand-sub">Management</span>
+    </a>
+    <nav class="amc-sidebar-nav nav flex-column">
+      {% with url_name=request.resolver_match.url_name|default:'' %}
+      <a class="nav-link {% if url_name == 'index1' %}active{% endif %}" href="{% url 'catalog:index1' %}" title="Dashboard">
+        <span class="amc-nav-initial" aria-hidden="true">D</span>
+        <span class="amc-nav-text">Dashboard</span>
+      </a>
+      <a class="nav-link {% if url_name == 'devices' or url_name == 'device-detail' or url_name == 'device-edit' %}active{% endif %}" href="{% url 'catalog:devices' %}" title="Devices">
+        <span class="amc-nav-initial" aria-hidden="true">V</span>
+        <span class="amc-nav-text">Devices</span>
+      </a>
+      <a class="nav-link {% if url_name == 'customers' or url_name == 'customer_detail' %}active{% endif %}" href="{% url 'catalog:customers' %}" title="Customers">
+        <span class="amc-nav-initial" aria-hidden="true">C</span>
+        <span class="amc-nav-text">Customers</span>
+      </a>
+      <a class="nav-link {% if url_name == 'inventory' or url_name == 'inventory_labels' or url_name == 'device-scan' %}active{% endif %}" href="{% url 'catalog:inventory' %}" title="Inventory">
+        <span class="amc-nav-initial" aria-hidden="true">I</span>
+        <span class="amc-nav-text">Inventory</span>
+      </a>
+      <a class="nav-link {% if url_name == 'trackers' or url_name == 'tracker_detail' %}active{% endif %}" href="{% url 'catalog:trackers' %}" title="Tracking">
+        <span class="amc-nav-initial" aria-hidden="true">T</span>
+        <span class="amc-nav-text">Tracking</span>
+      </a>
+      {% endwith %}
+      {% if user.is_staff %}
+      <a class="nav-link" href="{% url 'admin:index' %}" title="Admin">
+        <span class="amc-nav-initial" aria-hidden="true">A</span>
+        <span class="amc-nav-text">Admin</span>
+      </a>
+      {% endif %}
+    </nav>
+    {% if user.is_authenticated %}
+    <div class="amc-sidebar-bottom">
+      <form action="{% url 'logout' %}" method="post" class="mb-0">
+        {% csrf_token %}
+        <button type="submit" class="amc-sidebar-logout-btn" title="Log out">
+          <span class="amc-nav-initial" aria-hidden="true">L</span>
+          <span class="amc-nav-text">Log out</span>
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </aside>
+  <div id="amcSidebarBackdrop" class="amc-sidebar-backdrop d-lg-none" aria-hidden="true"></div>
+{% endblock %}
+
+  <div class="amc-main">
+    <header class="amc-topbar">
+      <button type="button" id="amcSidebarToggle" class="btn btn-outline-secondary btn-sm" aria-expanded="false" aria-controls="amcSidebar">
+        <span aria-hidden="true">☰</span>
+        <span class="sr-only">Open menu</span>
+      </button>
+      <span class="amc-topbar-title">Asset Management</span>
+    </header>
+
+    <div class="amc-main-inner container-fluid pt-3 pb-4">
+
+        {% if messages %}
+          <div class="mb-3">
+            {% for message in messages %}
+              <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} mb-2" role="alert">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+      {% block content %}
+
+      {% endblock %}
+
+
+          {% block pagination %}
+  {% if is_paginated %}
+
+          <nav aria-label="Pagination">
+  <ul class="pagination justify-content-center pagination-sm">
+    <li class="page-item">
+        {% if page_obj.has_previous %}
+      <a class="page-link" href="{{ request.path }}?page={{ page_obj.previous_page_number }}" tabindex="-1">Previous</a>
+        {% endif %}
+    </li>
+
+    <li class="page-item active">
+      <a class="page-link" href="#"> <span class="sr-only">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.</span></a>
+    </li>
+
+    <li class="page-item">
+        {% if page_obj.has_next %}
+      <a class="page-link" href="{{ request.path }}?page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+    </li>
+  </ul>
+</nav>
+
+  {% endif %}
+{% endblock %}
+
+    </div>
+
+    <footer class="mt-auto py-3 px-4 text-muted small border-top bg-white">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>Asset Management</div>
+        <div>
+          {% if user.is_authenticated %}
+            <span>{{ user.get_username }}</span>
+          {% else %}
+            <a href="{% url 'login' %}">Log in</a>
+          {% endif %}
+        </div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  var shell = document.getElementById('amcShell');
+  var sidebar = document.getElementById('amcSidebar');
+  var toggle = document.getElementById('amcSidebarToggle');
+  var backdrop = document.getElementById('amcSidebarBackdrop');
+
+  function isDesktop() {
+    return window.matchMedia('(min-width: 992px)').matches;
+  }
+
+  function openSidebar() {
+    if (!sidebar) return;
+    sidebar.classList.add('amc-sidebar--open');
+    if (backdrop) { backdrop.classList.add('show'); backdrop.setAttribute('aria-hidden', 'false'); }
+    if (toggle) { toggle.setAttribute('aria-expanded', 'true'); }
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSidebar() {
+    if (!sidebar) return;
+    sidebar.classList.remove('amc-sidebar--open');
+    if (backdrop) { backdrop.classList.remove('show'); backdrop.setAttribute('aria-hidden', 'true'); }
+    if (toggle) { toggle.setAttribute('aria-expanded', 'false'); }
+    document.body.style.overflow = '';
+  }
+
+  if (toggle) toggle.addEventListener('click', function () {
+    if (isDesktop()) return;
+    if (sidebar && sidebar.classList.contains('amc-sidebar--open')) closeSidebar(); else openSidebar();
+  });
+
+  if (sidebar) {
+    sidebar.addEventListener('mouseenter', function () {
+      if (isDesktop() && shell) shell.classList.add('amc-sidebar-hover');
+    });
+    sidebar.addEventListener('mouseleave', function () {
+      if (shell) shell.classList.remove('amc-sidebar-hover');
+    });
+    sidebar.querySelectorAll('a.nav-link').forEach(function (a) {
+      a.addEventListener('click', function () {
+        if (!isDesktop()) closeSidebar();
+      });
+    });
+  }
+
+  if (backdrop) backdrop.addEventListener('click', closeSidebar);
+  window.addEventListener('resize', function () {
+    if (isDesktop()) {
+      closeSidebar();
+    } else if (shell) {
+      shell.classList.remove('amc-sidebar-hover');
+    }
+  });
+})();
+</script>
+</body>
+</html>

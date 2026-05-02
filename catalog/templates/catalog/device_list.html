@@ -1,0 +1,279 @@
+{% extends "base_generic.html" %}
+{% load bootstrap4 %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" type="text/css" href="{% static 'dt/datatables.min.css' %}"/>
+<script type="text/javascript" src="{% static 'dt/datatables.min.js' %}"></script>
+
+<div class="d-flex flex-column flex-md-row align-items-md-start justify-content-md-between mb-3">
+  <div class="mb-3 mb-md-0 pr-md-3">
+    <h1 class="h3 amc-page-title mb-1">Devices</h1>
+    <div class="text-muted">Sort and review your device inventory. Use search to find assets across the catalog.</div>
+  </div>
+  <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center flex-shrink-0 ml-md-auto">
+    <form action="{% url 'catalog:search_result' %}" method="get" class="mb-2 mb-sm-0 mr-sm-2" role="search">
+      <label class="sr-only" for="deviceListSearch">Search devices</label>
+      <div class="input-group input-group-sm" style="min-width: 200px; max-width: 320px;">
+        <input id="deviceListSearch" name="q" type="search" class="form-control" placeholder="Search hostname, tag, serial…" aria-label="Search devices" value="{{ request.GET.q|default:'' }}">
+        <div class="input-group-append">
+          <button class="btn btn-outline-secondary" type="submit">Search</button>
+        </div>
+      </div>
+    </form>
+    {% if user.is_staff %}
+    <a class="btn btn-outline-secondary text-nowrap" href="{% url 'admin:catalog_device_changelist' %}">Manage in admin</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="amc-card card">
+  <div class="card-body">
+    {# Toolbar is moved next to DataTables "Show entries" after init (see script) #}
+    <div id="addAssetToolbarSlot" class="d-none" aria-hidden="true">
+      <div id="deviceListTableActions" class="d-flex flex-wrap align-items-center" style="gap: 0.35rem">
+        <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" data-toggle="modal" data-target="#exportDeviceModal" title="Download devices">Export</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary text-nowrap" data-toggle="modal" data-target="#importDeviceModal" title="Upload an Excel file">Import</button>
+        <button type="button" id="addAssetCardBtn" class="btn btn-sm btn-primary text-nowrap" data-toggle="modal" data-target="#addAssetModal">Add asset</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table id="device" class="table table-hover table-striped table-bordered mb-0">
+        <thead class="thead-light">
+          <tr>
+            <th>Hostname</th>
+            <th>Customer</th>
+            <th>Model</th>
+            <th>Configuration</th>
+            <th>S/N</th>
+            <th>Asset Tag</th>
+            <th>Status</th>
+            <th>Substatus</th>
+            <th class="text-right">Edit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for device in device_list %}
+            <tr>
+              <td><a href="{{ device.get_absolute_url }}">{{ device.hostname }}</a></td>
+              <td>{{ device.customer }}</td>
+              <td>{{ device.model }}</td>
+              <td>{{ device.configuration|default:"—" }}</td>
+              <td>{{ device.serialn }}</td>
+              <td>{{ device.tag }}</td>
+              <td>{{ device.status_verbose }}</td>
+              <td>{{ device.substatus_verbose }}</td>
+              <td class="text-right text-nowrap">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'catalog:device-edit' device.pk %}">Edit</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" class="text-center text-muted py-4">No devices found.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addAssetModal" tabindex="-1" role="dialog" aria-labelledby="addAssetModalLabel" aria-hidden="true" data-show-on-load="{% if add_form.errors %}1{% else %}0{% endif %}">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'catalog:devices' %}" id="deviceAddAssetForm">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="addAssetModalLabel">Add asset</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          {% if add_form.non_field_errors %}
+            <div class="alert alert-danger">{{ add_form.non_field_errors }}</div>
+          {% endif %}
+          <div class="form-row">
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.hostname %}</div>
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.model %}</div>
+          </div>
+          <div class="form-row">
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.configuration %}</div>
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.type %}</div>
+          </div>
+          <div class="form-row">
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.serialn %}</div>
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.tag %}</div>
+          </div>
+          <div class="form-row">
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.customer %}</div>
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.location %}</div>
+          </div>
+          <div class="form-row">
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.status %}</div>
+            <div class="col-md-6 mb-3">{% bootstrap_field add_form.substatus %}</div>
+          </div>
+          <div class="mb-3">{% bootstrap_field add_form.software %}</div>
+          <div class="mb-0">{% bootstrap_field add_form.notes %}</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save asset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="exportDeviceModal" tabindex="-1" role="dialog" aria-labelledby="exportDeviceModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'catalog:devices-export' %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="exportDeviceModalLabel">Export devices</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group mb-3">
+            <label class="d-block font-weight-bold mb-1" for="id_export_format">File format</label>
+            <select class="form-control" name="export_format" id="id_export_format" required>
+              <option value="xlsx" selected>Excel (.xlsx)</option>
+              <option value="csv">CSV (.csv)</option>
+            </select>
+            <small class="form-text text-muted">Same columns and values as the admin device import/export resource.</small>
+          </div>
+          <div class="form-group mb-0">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+              <span class="font-weight-bold">Columns in the file</span>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Select columns">
+                <button type="button" class="btn btn-outline-secondary" id="exportSelectAll" title="Check all">All</button>
+                <button type="button" class="btn btn-outline-secondary" id="exportSelectNone" title="Uncheck all">None</button>
+              </div>
+            </div>
+            <div class="border rounded p-2" style="max-height: 220px; overflow-y: auto;">
+              <div class="form-row">
+                {% for field_name, field_label in device_export_field_defs %}
+                <div class="col-6 col-md-4">
+                  <div class="form-check mb-1">
+                    <input class="form-check-input export-field-cb" type="checkbox" name="export_fields" value="{{ field_name }}" id="export_f_{{ field_name }}" checked>
+                    <label class="form-check-label" for="export_f_{{ field_name }}">{{ field_label }}</label>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Download</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="importDeviceModal" tabindex="-1" role="dialog" aria-labelledby="importDeviceModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'catalog:devices-import' %}" enctype="multipart/form-data" id="importDeviceForm">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="importDeviceModalLabel">Import devices</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="d-block font-weight-bold mb-1" for="id_import_format">File format</label>
+            <select class="form-control" name="import_format" id="id_import_format" required>
+              <option value="xlsx" selected>Excel (.xlsx)</option>
+              <option value="csv">CSV (.csv)</option>
+            </select>
+            <small class="form-text text-muted">Download a blank template, fill in your rows, then upload the same file type (column headers must match the template).</small>
+          </div>
+          <div class="form-group mb-3 d-flex flex-wrap align-items-stretch" style="gap: 0.5rem">
+            <a class="btn btn-outline-primary d-inline-flex align-items-center flex-grow-1 flex-sm-grow-0" id="importTemplateLink" href="{% url 'catalog:devices-import-template' %}?format=xlsx" title="Header row only&mdash;add your data, then import">
+              Download format (template)
+            </a>
+          </div>
+          <div class="form-group mb-0">
+            <label class="d-block font-weight-bold mb-1" for="importDeviceFile">Upload your file</label>
+            <div class="custom-file">
+              <input type="file" class="custom-file-input" name="file" id="importDeviceFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+              <label class="custom-file-label" for="importDeviceFile" id="importDeviceFileLabel">Choose .xlsx file</label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="importDeviceSubmit">Upload and import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  $(document).ready(function () {
+    $('#exportSelectAll').on('click', function () {
+      $('#exportDeviceModal .export-field-cb').prop('checked', true);
+    });
+    $('#exportSelectNone').on('click', function () {
+      $('#exportDeviceModal .export-field-cb').prop('checked', false);
+    });
+    var importFormatEl = document.getElementById('id_import_format');
+    var importTemplateLink = document.getElementById('importTemplateLink');
+    if (importFormatEl && importTemplateLink) {
+      var templateBase = "{% url 'catalog:devices-import-template' %}";
+      function syncImportFormat() {
+        var fmt = importFormatEl.value;
+        importTemplateLink.href = templateBase + '?format=' + encodeURIComponent(fmt);
+        var $file = $('#importDeviceFile');
+        var $label = $('#importDeviceFileLabel');
+        if (fmt === 'csv') {
+          $file.attr('accept', '.csv,text/csv');
+        } else {
+          $file.attr('accept', '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        }
+        $file.val('');
+        $label.text(fmt === 'csv' ? 'Choose .csv file' : 'Choose .xlsx file');
+      }
+      importFormatEl.addEventListener('change', syncImportFormat);
+      syncImportFormat();
+    }
+    $(document).on('change', '#importDeviceFile', function (e) {
+      var fmt = $('#id_import_format').val();
+      var f = (e.target.files && e.target.files[0]) ? e.target.files[0].name : (fmt === 'csv' ? 'Choose .csv file' : 'Choose .xlsx file');
+      $(this).next('.custom-file-label').text(f);
+    });
+    $('#device').DataTable({
+      pagingType: 'full_numbers',
+      lengthMenu: [[25, 40, 60, -1], [25, 40, 60, 'All']],
+      processing: true,
+      searching: false,
+      initComplete: function () {
+        var $actions = $('#deviceListTableActions');
+        var $wrapper = $('#device').closest('.dataTables_wrapper');
+        var $length = $wrapper.find('.dataTables_length').first();
+        if (!$length.length || !$actions.length) {
+          $('#addAssetToolbarSlot').removeClass('d-none').addClass('d-flex justify-content-end mb-3');
+          return;
+        }
+        var $row = $('<div class="d-flex flex-wrap justify-content-between align-items-center mb-3"></div>');
+        var $right = $('<div class="flex-shrink-0 pl-2 pt-1 pt-sm-0"></div>').append($actions.detach());
+        $row.append($length.detach()).append($right);
+        $wrapper.prepend($row);
+      }
+    });
+    if (document.getElementById('addAssetModal').getAttribute('data-show-on-load') === '1') {
+      $('#addAssetModal').modal('show');
+    }
+  });
+</script>
+{% include "catalog/includes/device_customer_location_sync.html" %}
+{% endblock %}

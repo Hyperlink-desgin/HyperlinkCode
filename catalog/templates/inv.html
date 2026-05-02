@@ -1,0 +1,165 @@
+{% extends "base_generic.html" %}
+{% load static %}
+{% load qr_code %}
+
+{% block title %}<title>Inventory · Asset Management</title>{% endblock %}
+
+{% block content %}
+<style>
+  .inv-table-qr {
+    width: 96px;
+    min-width: 96px;
+    text-align: center;
+    vertical-align: middle !important;
+    padding: 0.35rem !important;
+  }
+  .inv-table-qr img,
+  .inv-table-qr svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 96px;
+    height: auto;
+  }
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    .inv-inventory-table tr {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
+<div class="d-flex flex-column flex-md-row align-items-md-start justify-content-md-between mb-3">
+  <div class="mb-3 mb-md-0 pr-md-3">
+    <h1 class="h3 amc-page-title mb-1">Inventory</h1>
+    <p class="text-muted small mb-0">Filter devices, then print or scan QR codes for on-device details.</p>
+    {% if public_scan_base_url %}
+    <p class="small text-info mb-0 mt-1 no-print">QR links use <strong>{{ public_scan_base_url }}</strong> (set <code>PUBLIC_SCAN_BASE_URL</code> in production).</p>
+    {% endif %}
+  </div>
+  <div class="no-print d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">Print</button>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog:inventory_labels' %}">QR labels</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog:devices' %}">Devices list</a>
+  </div>
+</div>
+
+<div class="amc-card card mb-3 no-print">
+  <div class="card-body">
+    <form method="get" action="{% url 'catalog:inventory' %}" class="mb-0">
+      <div class="form-row align-items-end">
+        <div class="col-6 col-md-4 col-lg mb-2">
+          <label class="small text-muted mb-1 d-block" for="inv-filter-status">Status</label>
+          <select name="status" id="inv-filter-status" class="form-control form-control-sm">
+            <option value="">All</option>
+            {% for val, label in status_choices %}
+              <option value="{{ val }}" {% if filter_status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg mb-2">
+          <label class="small text-muted mb-1 d-block" for="inv-filter-customer">Customer</label>
+          <select name="customer" id="inv-filter-customer" class="form-control form-control-sm">
+            <option value="">All</option>
+            {% for c in customers %}
+              <option value="{{ c.pk }}" {% if filter_customer == c.pk|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg mb-2">
+          <label class="small text-muted mb-1 d-block" for="inv-filter-department">Department</label>
+          <select name="department" id="inv-filter-department" class="form-control form-control-sm">
+            <option value="">All</option>
+            {% for d in departments %}
+              <option value="{{ d.pk }}" {% if filter_department == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg mb-2">
+          <label class="small text-muted mb-1 d-block" for="inv-filter-model">Model</label>
+          <select name="model" id="inv-filter-model" class="form-control form-control-sm">
+            <option value="">All</option>
+            {% for m in hw_models %}
+              <option value="{{ m.pk }}" {% if filter_model == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-4 col-lg mb-2">
+          <label class="small text-muted mb-1 d-block" for="inv-filter-type">Type</label>
+          <select name="type" id="inv-filter-type" class="form-control form-control-sm">
+            <option value="">All</option>
+            {% for t in device_types %}
+              <option value="{{ t.pk }}" {% if filter_type == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.type }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-lg-auto mb-2 d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+          <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog:inventory' %}">Clear</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if inventory_rows %}
+  <div class="amc-card card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0 inv-inventory-table">
+          <thead class="thead-light">
+            <tr>
+              <th>Hostname</th>
+              <th>Customer</th>
+              <th>Model</th>
+              <th>Config</th>
+              <th class="text-center">QR</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in inventory_rows %}
+              {% with device=row.device %}
+                <tr>
+                  <td>
+                    <a href="{{ device.get_absolute_url }}">{{ device.hostname }}</a>
+                  </td>
+                  <td>{{ device.customer|default:"—" }}</td>
+                  <td>{{ device.model|default:"—" }}</td>
+                  <td>{{ device.configuration|default:"—" }}</td>
+                  <td class="inv-table-qr">
+                    {% qr_from_text row.scan_url size="M" %}
+                  </td>
+                </tr>
+              {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="small text-muted mt-2 mb-0 no-print">Scan opens a public read-only page (no login). Set <code>PUBLIC_SCAN_BASE_URL</code> so codes use your live domain.</p>
+{% else %}
+  <div class="amc-card card">
+    <div class="card-body text-center text-muted py-5">No devices match these filters.</div>
+  </div>
+{% endif %}
+
+{% if is_paginated %}
+<nav class="mt-3 no-print" aria-label="Inventory pagination">
+  <div class="d-flex justify-content-center flex-wrap align-items-center small">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page=1{% if filter_query %}&{{ filter_query }}{% endif %}">&laquo; First</a>
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page={{ page_obj.previous_page_number }}{% if filter_query %}&{{ filter_query }}{% endif %}">Previous</a>
+    {% endif %}
+    <span class="text-muted px-2 py-1">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+    {% if page_obj.has_next %}
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page={{ page_obj.next_page_number }}{% if filter_query %}&{{ filter_query }}{% endif %}">Next</a>
+      <a class="btn btn-outline-secondary btn-sm m-1" href="?page={{ page_obj.paginator.num_pages }}{% if filter_query %}&{{ filter_query }}{% endif %}">Last &raquo;</a>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endblock %}

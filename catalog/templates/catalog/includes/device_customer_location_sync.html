@@ -1,0 +1,51 @@
+{{ customer_location_map|json_script:"amc-customer-location-map" }}
+<script>
+(function () {
+  var dataEl = document.getElementById('amc-customer-location-map');
+  if (!dataEl) return;
+  var MAP;
+  try {
+    MAP = JSON.parse(dataEl.textContent || '{}');
+  } catch (e) {
+    return;
+  }
+
+  function applyLocation(customerSel, locationSel) {
+    if (!customerSel || !locationSel) return;
+    var cid = customerSel.value || '';
+    if (!cid) return;
+    if (!Object.prototype.hasOwnProperty.call(MAP, cid)) return;
+    var lid = MAP[cid];
+    if (lid === null || lid === undefined || lid === '') return;
+    locationSel.value = String(lid);
+  }
+
+  function wireForm(formEl) {
+    if (!formEl) return;
+    var customerSel = formEl.querySelector('select[name="customer"]');
+    var locationSel = formEl.querySelector('select[name="location"]');
+    if (!customerSel || !locationSel) return;
+    customerSel.addEventListener('change', function () {
+      applyLocation(customerSel, locationSel);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    wireForm(document.getElementById('deviceAddAssetForm'));
+    wireForm(document.getElementById('deviceEditForm'));
+    var modal = document.getElementById('addAssetModal');
+    if (modal) {
+      modal.addEventListener('shown.bs.modal', function () {
+        var form = document.getElementById('deviceAddAssetForm');
+        if (!form) return;
+        var customerSel = form.querySelector('select[name="customer"]');
+        var locationSel = form.querySelector('select[name="location"]');
+        if (!customerSel || !locationSel) return;
+        if (!customerSel.value) return;
+        if (locationSel.value) return;
+        applyLocation(customerSel, locationSel);
+      });
+    }
+  });
+})();
+</script>

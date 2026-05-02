@@ -1,0 +1,182 @@
+{% extends "base_generic.html" %}
+
+{% block title %}<title>{{ tracker.name }} · Tracking · Asset Management</title>{% endblock %}
+
+{% block extra_head %}
+<style>
+  @media print {
+    .amc-sidebar,
+    .amc-topbar,
+    .amc-no-print,
+    footer {
+      display: none !important;
+    }
+    .amc-main-inner {
+      padding-top: 0 !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row align-items-lg-start justify-content-lg-between mb-3">
+  <div class="mb-3 mb-lg-0 pr-lg-3">
+    <h1 class="h3 amc-page-title mb-1">{{ tracker.name }}</h1>
+    <p class="text-muted mb-0">
+      Transfer record <strong class="text-dark">#{{ tracker.id }}</strong>
+      · Document date <strong class="text-dark">{{ tracker.credate }}</strong>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap align-items-center amc-no-print" style="gap: 0.5rem;">
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">Print</button>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'catalog:trackers' %}">Back to tracking</a>
+    {% if user.is_staff %}
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'admin:catalog_tracker_change' tracker.pk %}">Edit in admin</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-4 mb-3">
+    <div class="amc-card card h-100">
+      <div class="card-header bg-white d-flex align-items-center justify-content-between">
+        <span class="font-weight-bold">Document</span>
+        {% if tracker.notes == '1' %}
+          <span class="badge badge-primary">Deploy</span>
+        {% elif tracker.notes == '2' %}
+          <span class="badge badge-secondary">Stock</span>
+        {% elif tracker.notes == '3' %}
+          <span class="badge badge-warning text-dark">Refresh</span>
+        {% elif tracker.notes == '4' %}
+          <span class="badge badge-danger">Stolen</span>
+        {% else %}
+          <span class="badge badge-light border">{{ tracker.get_notes_display }}</span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-5 text-muted">Reason</dt>
+          <dd class="col-7 mb-2">{{ tracker.notes_verbose }}</dd>
+          <dt class="col-5 text-muted">Created</dt>
+          <dd class="col-7 mb-2">{{ tracker.created|date:"SHORT_DATETIME_FORMAT" }}</dd>
+          <dt class="col-5 text-muted">Updated</dt>
+          <dd class="col-7 mb-0">{{ tracker.modified|date:"SHORT_DATETIME_FORMAT" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 mb-3">
+    <div class="amc-card card h-100">
+      <div class="card-header bg-white">
+        <span class="font-weight-bold">Departments</span>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">From</dt>
+          <dd class="col-sm-8">{{ tracker.deptout|default:"—" }}</dd>
+          <dt class="col-sm-4 text-muted">To</dt>
+          <dd class="col-sm-8 mb-0">{{ tracker.deptin|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 mb-3">
+    <div class="amc-card card h-100">
+      <div class="card-header bg-white">
+        <span class="font-weight-bold">Customers</span>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">From</dt>
+          <dd class="col-sm-8">
+            {% if tracker.customer %}
+              <a href="{{ tracker.customer.get_absolute_url }}">{{ tracker.customer }}</a>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </dd>
+          <dt class="col-sm-4 text-muted">To</dt>
+          <dd class="col-sm-8 mb-0">
+            {% if tracker.cus2 %}
+              <a href="{{ tracker.cus2.get_absolute_url }}">{{ tracker.cus2 }}</a>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="amc-card card">
+  <div class="card-header bg-white d-flex align-items-center justify-content-between flex-wrap">
+    <span class="font-weight-bold">Equipment in this transfer</span>
+    <span class="text-muted small">Inventory lines match the movement record</span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="thead-light">
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Hostname</th>
+            <th scope="col">Model</th>
+            <th scope="col">Serial</th>
+            <th scope="col">Tag</th>
+            <th scope="col">Recorded</th>
+            <th scope="col" class="text-right amc-no-print">Open</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if tracker.equip %}
+          <tr>
+            <td>{{ tracker.equip.id }}</td>
+            <td>
+              <a href="{{ tracker.equip.get_absolute_url }}">{{ tracker.equip.hostname }}</a>
+            </td>
+            <td>{{ tracker.equip.model|default:"—" }}</td>
+            <td><code class="small">{{ tracker.equip.serialn|default:"—" }}</code></td>
+            <td>{{ tracker.equip.tag|default:"—" }}</td>
+            <td>
+              {% if tracker.equip.created %}
+                {{ tracker.equip.created|date:"SHORT_DATE_FORMAT" }}
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-right amc-no-print">
+              <a class="btn btn-sm btn-outline-primary" href="{{ tracker.equip.get_absolute_url }}">Device</a>
+            </td>
+          </tr>
+          {% endif %}
+          {% if tracker.equip1 %}
+          <tr>
+            <td>{{ tracker.equip1.id }}</td>
+            <td>
+              <a href="{{ tracker.equip1.get_absolute_url }}">{{ tracker.equip1.hostname }}</a>
+            </td>
+            <td>{{ tracker.equip1.model|default:"—" }}</td>
+            <td><code class="small">{{ tracker.equip1.serialn|default:"—" }}</code></td>
+            <td>{{ tracker.equip1.tag|default:"—" }}</td>
+            <td>
+              {% if tracker.equip1.created %}
+                {{ tracker.equip1.created|date:"SHORT_DATE_FORMAT" }}
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-right amc-no-print">
+              <a class="btn btn-sm btn-outline-primary" href="{{ tracker.equip1.get_absolute_url }}">Device</a>
+            </td>
+          </tr>
+          {% endif %}
+          {% if not tracker.equip and not tracker.equip1 %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">No devices linked to this transfer.</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

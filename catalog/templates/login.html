@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% load static %}
+  {% load bootstrap4 %}
+  <title>Log in — Asset Management</title>
+  <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+  <style>
+    body {
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .login-card {
+      max-width: 420px;
+      width: 100%;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+    }
+    .login-brand {
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div class="card login-card">
+    <div class="card-body p-4 p-md-5">
+      <h1 class="h4 login-brand mb-1">Asset Management</h1>
+      <p class="text-muted small mb-4">Sign in to access the catalog.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+          {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% bootstrap_field form.username show_label=True %}
+        {% bootstrap_field form.password show_label=True %}
+        {% bootstrap_button "Log in" button_type="submit" button_class="btn btn-primary btn-block mt-2" %}
+      </form>
+
+      {% if not user.is_authenticated or user.is_staff %}
+      <p class="text-muted small mt-4 mb-0 text-center">
+        Staff admin: <a href="{% url 'admin:login' %}">Django admin</a>
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
